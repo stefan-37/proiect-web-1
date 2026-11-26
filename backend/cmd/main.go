@@ -1,6 +1,7 @@
 package main
 
 import (
+	"backend/internal/db"
 	"context"
 	"log"
 	"net/http"
@@ -8,6 +9,8 @@ import (
 	"syscall"
 	"time"
 )
+
+const dbUrl =  "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
 
 func main() {
 
@@ -19,7 +22,16 @@ func main() {
 	defer stop()
 
 	mux := http.NewServeMux()
-
+	
+	if err := db.Migrate(dbUrl); err != nil{
+		log.Fatalf("Failed to run migrations: %v", err)
+	}
+	pool, _, err := db.Connect(ctx, dbUrl)
+	if err != nil {
+		log.Fatalf("Failed to connect to database: %v", err)
+	}
+	defer pool. Close()
+	
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("Healthy"))

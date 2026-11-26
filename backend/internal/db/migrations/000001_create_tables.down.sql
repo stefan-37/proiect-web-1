@@ -1,0 +1,4 @@
+DROP TABLE IF EXISTS students;
+DROP TABLE IF EXISTS programs;
+DROP TABLE IF EXISTS specializations;
+DROP TABLE IF EXISTS schools;
