@@ -113,3 +113,49 @@ func (q *Queries) ListPrograms(ctx context.Context) ([]ListProgramsRow, error) {
 	}
 	return items, nil
 }
+
+const listProgramsBySchool = `-- name: ListProgramsBySchool :many
+SELECT p.program_id, p.name, p.teaching_language, p.school_id, p.specialization_id,
+    AVG(s.mean_grade) AS mean
+FROM programs p
+LEFT JOIN students s ON s.program_id = p.program_id
+WHERE p.school_id = $1
+GROUP BY p.program_id
+ORDER BY p.program_id
+`
+
+type ListProgramsBySchoolRow struct {
+	ProgramID        int32
+	Name             string
+	TeachingLanguage string
+	SchoolID         int32
+	SpecializationID int32
+	Mean             float64
+}
+
+func (q *Queries) ListProgramsBySchool(ctx context.Context, schoolID int32) ([]ListProgramsBySchoolRow, error) {
+	rows, err := q.db.Query(ctx, listProgramsBySchool, schoolID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListProgramsBySchoolRow
+	for rows.Next() {
+		var i ListProgramsBySchoolRow
+		if err := rows.Scan(
+			&i.ProgramID,
+			&i.Name,
+			&i.TeachingLanguage,
+			&i.SchoolID,
+			&i.SpecializationID,
+			&i.Mean,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

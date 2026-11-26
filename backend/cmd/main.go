@@ -2,15 +2,18 @@ package main
 
 import (
 	"backend/internal/db"
+	"backend/internal/routes"
 	"context"
+	"errors"
 	"log"
+	"log/slog"
 	"net/http"
 	"os/signal"
 	"syscall"
 	"time"
 )
 
-const dbUrl =  "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
+const dbUrl = "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
 
 func main() {
 
@@ -22,20 +25,17 @@ func main() {
 	defer stop()
 
 	mux := http.NewServeMux()
-	
-	if err := db.Migrate(dbUrl); err != nil{
+
+	if err := db.Migrate(dbUrl); err != nil {
 		log.Fatalf("Failed to run migrations: %v", err)
 	}
-	pool, _, err := db.Connect(ctx, dbUrl)
+	pool, quries, err := db.Connect(ctx, dbUrl)
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
-	defer pool. Close()
-	
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("Healthy"))
-	})
+	defer pool.Close()
+
+	routes.Register(mux, quries, slog.Default())
 
 	server := &http.Server{
 		Addr:              ":8080",
@@ -45,8 +45,9 @@ func main() {
 
 	go func() {
 		log.Println("Starting server on port 8080")
-		if err := server.ListenAndServe(); err != nil {
+		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Println("Failed to start server")
+			stop()
 		}
 	}()
 
@@ -57,6 +58,6 @@ func main() {
 	defer cancel()
 
 	if err := server.Shutdown(ctxShutDown); err != nil {
-		log.Println("Server Shutdown Failed")
+		log.Println("Server Shutdown Failed: %v", err)
 	}
 }

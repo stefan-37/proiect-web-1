@@ -16,6 +16,15 @@ LEFT JOIN students s ON s.program_id = p.program_id
 GROUP BY p.program_id
 ORDER BY p.program_id;
 
+-- name: ListProgramsBySchool :many
+SELECT p.*,
+    AVG(s.mean_grade) AS mean
+FROM programs p
+LEFT JOIN students s ON s.program_id = p.program_id
+WHERE p.school_id = $1
+GROUP BY p.program_id
+ORDER BY p.program_id;
+
 -- name: GetProgram :one
 SELECT p.*,
     AVG(s.mean_grade) AS mean

@@ -35,6 +35,40 @@ func (q *Queries) GetSchool(ctx context.Context, schoolID int32) (School, error)
 	return i, err
 }
 
+const getSchoolsByNameAndSpecialization = `-- name: GetSchoolsByNameAndSpecialization :many
+SELECT DISTINCT s.school_id, s.name, s.city
+FROM schools s
+LEFT JOIN programs p ON p.school_id = s.school_id
+WHERE s.name ILIKE CONCAT('%', $1::text, '%') AND
+    ($2::int = 0 OR p.specialization_id = $2)
+ORDER BY s.school_id
+`
+
+type GetSchoolsByNameAndSpecializationParams struct {
+	Column1 string
+	Column2 int32
+}
+
+func (q *Queries) GetSchoolsByNameAndSpecialization(ctx context.Context, arg GetSchoolsByNameAndSpecializationParams) ([]School, error) {
+	rows, err := q.db.Query(ctx, getSchoolsByNameAndSpecialization, arg.Column1, arg.Column2)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []School
+	for rows.Next() {
+		var i School
+		if err := rows.Scan(&i.SchoolID, &i.Name, &i.City); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listSchools = `-- name: ListSchools :many
 SELECT school_id, name, city FROM schools
 ORDER BY school_id
