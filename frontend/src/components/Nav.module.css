@@ -1,0 +1,16 @@
+.nav {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 12px 80px;
+  background-color: var(--card);
+  border-bottom: 2px solid var(--border);
+}
+
+.home {
+  display: flex;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 10px 12px;
+  border-radius: var(--radius);
+}

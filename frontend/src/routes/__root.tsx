@@ -1,10 +1,10 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
-import ThemeToggle from "../components/ThemeToggle";
+import Nav from "../components/Nav";
 
 export const Route = createRootRoute({
   component: () => (
     <>
-      <ThemeToggle />
+      <Nav />
       <Outlet />
     </>
   ),
