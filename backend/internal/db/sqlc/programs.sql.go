@@ -21,10 +21,10 @@ INSERT INTO programs(
 `
 
 type CreateProgramParams struct {
-	Name             string
-	TeachingLanguage string
-	SchoolID         int32
-	SpecializationID int32
+	Name             string `json:"name"`
+	TeachingLanguage string `json:"teaching_language"`
+	SchoolID         int32  `json:"school_id"`
+	SpecializationID int32  `json:"specialization_id"`
 }
 
 func (q *Queries) CreateProgram(ctx context.Context, arg CreateProgramParams) error {
@@ -47,12 +47,12 @@ GROUP BY p.program_id
 `
 
 type GetProgramRow struct {
-	ProgramID        int32
-	Name             string
-	TeachingLanguage string
-	SchoolID         int32
-	SpecializationID int32
-	Mean             float64
+	ProgramID        int32   `json:"program_id"`
+	Name             string  `json:"name"`
+	TeachingLanguage string  `json:"teaching_language"`
+	SchoolID         int32   `json:"school_id"`
+	SpecializationID int32   `json:"specialization_id"`
+	Mean             float64 `json:"mean"`
 }
 
 func (q *Queries) GetProgram(ctx context.Context, programID int32) (GetProgramRow, error) {
@@ -79,12 +79,12 @@ ORDER BY p.program_id
 `
 
 type ListProgramsRow struct {
-	ProgramID        int32
-	Name             string
-	TeachingLanguage string
-	SchoolID         int32
-	SpecializationID int32
-	Mean             float64
+	ProgramID        int32   `json:"program_id"`
+	Name             string  `json:"name"`
+	TeachingLanguage string  `json:"teaching_language"`
+	SchoolID         int32   `json:"school_id"`
+	SpecializationID int32   `json:"specialization_id"`
+	Mean             float64 `json:"mean"`
 }
 
 func (q *Queries) ListPrograms(ctx context.Context) ([]ListProgramsRow, error) {
@@ -125,12 +125,12 @@ ORDER BY p.program_id
 `
 
 type ListProgramsBySchoolRow struct {
-	ProgramID        int32
-	Name             string
-	TeachingLanguage string
-	SchoolID         int32
-	SpecializationID int32
-	Mean             float64
+	ProgramID        int32   `json:"program_id"`
+	Name             string  `json:"name"`
+	TeachingLanguage string  `json:"teaching_language"`
+	SchoolID         int32   `json:"school_id"`
+	SpecializationID int32   `json:"specialization_id"`
+	Mean             float64 `json:"mean"`
 }
 
 func (q *Queries) ListProgramsBySchool(ctx context.Context, schoolID int32) ([]ListProgramsBySchoolRow, error) {

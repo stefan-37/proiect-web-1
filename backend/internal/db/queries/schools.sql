@@ -9,10 +9,14 @@ ORDER BY school_id;
 SELECT * FROM schools
 WHERE school_id = $1;
 
--- name: GetSchoolsByNameAndSpecialization :many
+-- name: GetSchoolsByCityAndSpecialization :many
 SELECT DISTINCT s.*
 FROM schools s
 LEFT JOIN programs p ON p.school_id = s.school_id
-WHERE s.name ILIKE CONCAT('%', $1::text, '%') AND
+WHERE s.city ILIKE CONCAT('%', $1::text, '%') AND
     ($2::int = 0 OR p.specialization_id = $2)
 ORDER BY s.school_id;
+
+-- name: GetCities :many
+SELECT DISTINCT city FROM schools
+ORDER BY city;

@@ -9,34 +9,34 @@ import (
 )
 
 type Program struct {
-	ProgramID        int32
-	Name             string
-	TeachingLanguage string
-	SchoolID         int32
-	SpecializationID int32
+	ProgramID        int32  `json:"program_id"`
+	Name             string `json:"name"`
+	TeachingLanguage string `json:"teaching_language"`
+	SchoolID         int32  `json:"school_id"`
+	SpecializationID int32  `json:"specialization_id"`
 }
 
 type School struct {
-	SchoolID int32
-	Name     string
-	City     string
+	SchoolID int32  `json:"school_id"`
+	Name     string `json:"name"`
+	City     string `json:"city"`
 }
 
 type Specialization struct {
-	SpecializationID int32
-	Name             string
-	Description      string
+	SpecializationID int32  `json:"specialization_id"`
+	Name             string `json:"name"`
+	Description      string `json:"description"`
 }
 
 type Student struct {
-	StudentID      int32
-	Name           string
-	Surname        string
-	MathGrade      pgtype.Numeric
-	RoGrade        pgtype.Numeric
-	Avg58          pgtype.Numeric
-	MeanGrade      pgtype.Numeric
-	Year           int32
-	AdditionalTest bool
-	ProgramID      int32
+	StudentID      int32          `json:"student_id"`
+	Name           string         `json:"name"`
+	Surname        string         `json:"surname"`
+	MathGrade      pgtype.Numeric `json:"math_grade"`
+	RoGrade        pgtype.Numeric `json:"ro_grade"`
+	Avg58          pgtype.Numeric `json:"avg_5_8"`
+	MeanGrade      pgtype.Numeric `json:"mean_grade"`
+	Year           int32          `json:"year"`
+	AdditionalTest bool           `json:"additional_test"`
+	ProgramID      int32          `json:"program_id"`
 }

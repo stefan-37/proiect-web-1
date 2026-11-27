@@ -14,8 +14,8 @@ INSERT INTO specializations (name, description) VALUES ($1, $2)
 `
 
 type CreateSpecializationParams struct {
-	Name        string
-	Description string
+	Name        string `json:"name"`
+	Description string `json:"description"`
 }
 
 func (q *Queries) CreateSpecialization(ctx context.Context, arg CreateSpecializationParams) error {

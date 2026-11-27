@@ -27,14 +27,14 @@ INSERT INTO students (
 `
 
 type CreateStudentParams struct {
-	Name           string
-	Surname        string
-	MathGrade      pgtype.Numeric
-	RoGrade        pgtype.Numeric
-	Avg58          pgtype.Numeric
-	Year           int32
-	AdditionalTest bool
-	ProgramID      int32
+	Name           string         `json:"name"`
+	Surname        string         `json:"surname"`
+	MathGrade      pgtype.Numeric `json:"math_grade"`
+	RoGrade        pgtype.Numeric `json:"ro_grade"`
+	Avg58          pgtype.Numeric `json:"avg_5_8"`
+	Year           int32          `json:"year"`
+	AdditionalTest bool           `json:"additional_test"`
+	ProgramID      int32          `json:"program_id"`
 }
 
 func (q *Queries) CreateStudent(ctx context.Context, arg CreateStudentParams) error {

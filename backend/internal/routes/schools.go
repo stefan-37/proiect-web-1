@@ -19,20 +19,21 @@ func registerSchoolRoutes(mux *http.ServeMux, queries *sqlc.Queries, logger *slo
 	h := &schoolHandler{queries: queries, logger: logger}
 	mux.HandleFunc("GET /schools", h.list)
 	mux.HandleFunc("GET /schools/{id}", h.getByID)
+	mux.HandleFunc("GET /schools/cities", h.getCities)
 }
 
 func (h *schoolHandler) list(w http.ResponseWriter, r *http.Request) {
-	name := strings.TrimSpace(r.URL.Query().Get("name"))
+	city := strings.TrimSpace(r.URL.Query().Get("city"))
 	specializationID, err := readOptionalId(r, "specialization_id")
 	if err != nil {
 		http.Error(w, "Invalid specialization ID", http.StatusBadRequest)
 		return
 	}
 	var schools []sqlc.School
-	if name != "" || specializationID != 0 {
-		h.logger.Info("Searching schools by name", "name", name)
-		schools, err = h.queries.GetSchoolsByNameAndSpecialization(r.Context(), sqlc.GetSchoolsByNameAndSpecializationParams{
-			Column1: name,
+	if city != "" || specializationID != 0 {
+		h.logger.Info("Searching schools by city", "city", city)
+		schools, err = h.queries.GetSchoolsByCityAndSpecialization(r.Context(), sqlc.GetSchoolsByCityAndSpecializationParams{
+			Column1: city,
 			Column2: specializationID,
 		})
 	} else {
@@ -54,6 +55,9 @@ func (h *schoolHandler) list(w http.ResponseWriter, r *http.Request) {
 
 	bySchool := make(map[int32][]sqlc.ListProgramsRow, len(schools))
 	for _, p := range programs {
+		if specializationID != 0 && p.SpecializationID != specializationID {
+			continue
+		}
 		bySchool[p.SchoolID] = append(bySchool[p.SchoolID], p)
 	}
 
@@ -105,4 +109,18 @@ func (h *schoolHandler) getByID(w http.ResponseWriter, r *http.Request) {
 		School:   school,
 		Programs: progs,
 	})
+}
+
+func (h *schoolHandler) getCities(w http.ResponseWriter, r *http.Request) {
+	h.logger.Info("Fetching cities")
+	cities, err := h.queries.GetCities(r.Context())
+	if err != nil {
+		h.logger.Error("Failed to fetch cities", "error", err)
+		http.Error(w, "Failed to fetch cities", http.StatusInternalServerError)
+		return
+	}
+	if cities == nil {
+		cities = []string{}
+	}
+	writeJSON(w, http.StatusOK, cities)
 }

@@ -4,5 +4,5 @@ import "backend/internal/db/sqlc"
 
 type schoolResponse struct {
 	sqlc.School
-	Programs []sqlc.ListProgramsRow
+	Programs []sqlc.ListProgramsRow `json:"programs"`
 }

@@ -14,13 +14,38 @@ INSERT INTO schools (name, city) VALUES ($1, $2)
 `
 
 type CreateSchoolParams struct {
-	Name string
-	City string
+	Name string `json:"name"`
+	City string `json:"city"`
 }
 
 func (q *Queries) CreateSchool(ctx context.Context, arg CreateSchoolParams) error {
 	_, err := q.db.Exec(ctx, createSchool, arg.Name, arg.City)
 	return err
+}
+
+const getCities = `-- name: GetCities :many
+SELECT DISTINCT city FROM schools
+ORDER BY city
+`
+
+func (q *Queries) GetCities(ctx context.Context) ([]string, error) {
+	rows, err := q.db.Query(ctx, getCities)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var city string
+		if err := rows.Scan(&city); err != nil {
+			return nil, err
+		}
+		items = append(items, city)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const getSchool = `-- name: GetSchool :one
@@ -35,22 +60,22 @@ func (q *Queries) GetSchool(ctx context.Context, schoolID int32) (School, error)
 	return i, err
 }
 
-const getSchoolsByNameAndSpecialization = `-- name: GetSchoolsByNameAndSpecialization :many
+const getSchoolsByCityAndSpecialization = `-- name: GetSchoolsByCityAndSpecialization :many
 SELECT DISTINCT s.school_id, s.name, s.city
 FROM schools s
 LEFT JOIN programs p ON p.school_id = s.school_id
-WHERE s.name ILIKE CONCAT('%', $1::text, '%') AND
+WHERE s.city ILIKE CONCAT('%', $1::text, '%') AND
     ($2::int = 0 OR p.specialization_id = $2)
 ORDER BY s.school_id
 `
 
-type GetSchoolsByNameAndSpecializationParams struct {
-	Column1 string
-	Column2 int32
+type GetSchoolsByCityAndSpecializationParams struct {
+	Column1 string `json:"column_1"`
+	Column2 int32  `json:"column_2"`
 }
 
-func (q *Queries) GetSchoolsByNameAndSpecialization(ctx context.Context, arg GetSchoolsByNameAndSpecializationParams) ([]School, error) {
-	rows, err := q.db.Query(ctx, getSchoolsByNameAndSpecialization, arg.Column1, arg.Column2)
+func (q *Queries) GetSchoolsByCityAndSpecialization(ctx context.Context, arg GetSchoolsByCityAndSpecializationParams) ([]School, error) {
+	rows, err := q.db.Query(ctx, getSchoolsByCityAndSpecialization, arg.Column1, arg.Column2)
 	if err != nil {
 		return nil, err
 	}
