@@ -19,6 +19,7 @@ func registerSchoolRoutes(mux *http.ServeMux, queries *sqlc.Queries, logger *slo
 	h := &schoolHandler{queries: queries, logger: logger}
 	mux.HandleFunc("GET /schools", h.list)
 	mux.HandleFunc("GET /schools/{id}", h.getByID)
+	mux.HandleFunc("GET /schools/{id}/yearly-means", h.getYearlyMeans)
 	mux.HandleFunc("GET /schools/cities", h.getCities)
 }
 
@@ -122,6 +123,26 @@ func (h *schoolHandler) getByID(w http.ResponseWriter, r *http.Request) {
 		School:   school,
 		Programs: progs,
 	})
+}
+
+func (h *schoolHandler) getYearlyMeans(w http.ResponseWriter, r *http.Request) {
+	id, err := readId(r)
+	if err != nil {
+		http.Error(w, "Invalid school ID", http.StatusBadRequest)
+		return
+	}
+
+	h.logger.Info("Fetching yearly means by school ID", "school_id", id)
+	means, err := h.queries.ListYearlyMeansBySchool(r.Context(), id)
+	if err != nil {
+		h.logger.Error("Failed to fetch yearly means", "school_id", id, "error", err)
+		http.Error(w, "Failed to fetch yearly means", http.StatusInternalServerError)
+		return
+	}
+	if means == nil {
+		means = []sqlc.ListYearlyMeansBySchoolRow{}
+	}
+	writeJSON(w, http.StatusOK, means)
 }
 
 func (h *schoolHandler) getCities(w http.ResponseWriter, r *http.Request) {

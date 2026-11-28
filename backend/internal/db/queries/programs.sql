@@ -25,6 +25,18 @@ WHERE p.school_id = $1
 GROUP BY p.program_id
 ORDER BY p.program_id;
 
+-- name: ListYearlyMeansBySchool :many
+SELECT
+p.school_id,
+p.program_id,
+st.year,
+AVG(st.mean_grade) AS mean
+FROM programs p
+JOIN students st ON st.program_id = p.program_id
+WHERE p.school_id = $1
+GROUP BY p.program_id, st.year
+ORDER BY p.program_id, st.year;
+
 -- name: GetProgram :one
 SELECT p.*,
     AVG(s.mean_grade) AS mean

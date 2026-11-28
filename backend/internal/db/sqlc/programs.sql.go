@@ -159,3 +159,48 @@ func (q *Queries) ListProgramsBySchool(ctx context.Context, schoolID int32) ([]L
 	}
 	return items, nil
 }
+
+const listYearlyMeansBySchool = `-- name: ListYearlyMeansBySchool :many
+SELECT
+p.school_id,
+p.program_id,
+st.year,
+AVG(st.mean_grade) AS mean
+FROM programs p
+JOIN students st ON st.program_id = p.program_id
+WHERE p.school_id = $1
+GROUP BY p.program_id, st.year
+ORDER BY p.program_id, st.year
+`
+
+type ListYearlyMeansBySchoolRow struct {
+	SchoolID  int32   `json:"school_id"`
+	ProgramID int32   `json:"program_id"`
+	Year      int32   `json:"year"`
+	Mean      float64 `json:"mean"`
+}
+
+func (q *Queries) ListYearlyMeansBySchool(ctx context.Context, schoolID int32) ([]ListYearlyMeansBySchoolRow, error) {
+	rows, err := q.db.Query(ctx, listYearlyMeansBySchool, schoolID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListYearlyMeansBySchoolRow
+	for rows.Next() {
+		var i ListYearlyMeansBySchoolRow
+		if err := rows.Scan(
+			&i.SchoolID,
+			&i.ProgramID,
+			&i.Year,
+			&i.Mean,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
