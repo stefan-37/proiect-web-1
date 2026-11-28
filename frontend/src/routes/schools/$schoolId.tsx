@@ -1,9 +1,12 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
+import School from "../../features/schools/schoolId/School";
 
-export const Route = createFileRoute('/schools/$schoolId')({
-  component: RouteComponent,
-})
+export type SchoolSearch = { mean?: number };
 
-function RouteComponent() {
-  return <div>Hello "/schools/$schoolId"!</div>
-}
+export const Route = createFileRoute("/schools/$schoolId")({
+  validateSearch: (search: Record<string, unknown>): SchoolSearch => {
+    const mean = Number(search.mean);
+    return { mean: search.mean && mean >= 1 && mean <= 10 ? mean : undefined };
+  },
+  component: School,
+});

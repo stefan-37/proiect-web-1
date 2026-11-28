@@ -1,0 +1,122 @@
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.header {
+  padding: clamp(20px, 5vw, 28px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.headInfo {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.stats {
+  flex: 1 1 220px;
+  max-width: 320px;
+  margin: 0;
+  align-self: flex-start;
+}
+
+.stat {
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+.stat dt {
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.stat dd {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .stats {
+    max-width: none;
+  }
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.tag {
+  padding: 3px 10px;
+  border-radius: var(--radius-badge);
+  background: var(--muted);
+  color: var(--foreground-2);
+}
+
+.title {
+  font-size: clamp(28px, 7vw, 40px);
+  line-height: 1.1;
+}
+
+.status {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.chartCard {
+  padding: clamp(20px, 5vw, 24px) clamp(16px, 5vw, 28px);
+}
+
+.sectionTitle {
+  font-size: 24px;
+}
+
+.chartHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 24px;
+  margin-bottom: 12px;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.compare {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.compareLabel {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.compareInput {
+  width: 110px;
+  box-sizing: border-box;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.error {
+  flex: 1 1 100%;
+  text-align: right;
+  font-size: 14px;
+  color: var(--destructive);
+}

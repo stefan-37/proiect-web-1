@@ -1,5 +1,5 @@
 import { apiGet } from "../api";
-import type { School } from "./types";
+import type { School, YearlyMean } from "./types";
 
 export type SchoolsParams = {
   city?: string;
@@ -34,11 +34,19 @@ export function getSchools(filters: SchoolsParams = {}): Promise<School[]> {
     params.set("specialization_id", filters.specialization_id.toString());
   if (filters.mean) params.set("mean", filters.mean.toString());
   if (filters.name) params.set("name", filters.name);
-  
+
   const query = params.toString();
   return apiGet<School[]>(query ? `/schools?${query}` : "/schools");
 }
 
 export function getCities(): Promise<string[]> {
   return apiGet<string[]>("/schools/cities");
+}
+
+export function getSchool(id: number): Promise<School> {
+  return apiGet<School>(`/schools/${id}`);
+}
+
+export function getYearlyMeans(schoolId: number): Promise<YearlyMean[]> {
+  return apiGet<YearlyMean[]>(`/schools/${schoolId}/yearly-means`);
 }

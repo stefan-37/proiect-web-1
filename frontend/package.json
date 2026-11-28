@@ -14,7 +14,8 @@
     "@tanstack/react-router": "^1.170.46",
     "lucide-react": "^1.82.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.2"
   },
   "devDependencies": {
     "@tanstack/router-plugin": "^1.169.0",

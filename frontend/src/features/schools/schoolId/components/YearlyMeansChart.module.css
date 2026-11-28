@@ -1,0 +1,66 @@
+.legend {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 14px;
+  color: var(--foreground-2);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.swatchDashed {
+  width: 16px;
+  border-top: 2px dashed var(--foreground-2);
+}
+
+/* the chart keeps a readable width on phones and scrolls sideways */
+.scroll {
+  overflow-x: auto;
+}
+.chart {
+  min-width: 620px;
+}
+
+.tip {
+  min-width: 200px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 14px;
+  box-shadow: 0 6px 18px var(--shadow);
+}
+
+.tipYear {
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.tipRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tipDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.tipName {
+  flex: 1 1 auto;
+}

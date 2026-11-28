@@ -6,3 +6,11 @@ export type School = {
   city: string;
   programs: Program[];
 };
+
+export type YearlyMean = {
+  school_id: number;
+  program_id: number;
+  name: string;
+  year: number;
+  mean: number;
+};
