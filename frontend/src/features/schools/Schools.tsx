@@ -1,38 +1,41 @@
-import { useState } from "react";
-import { useSearch } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import CitySelect from "../../components/CitySelect";
 import MeanInput from "../../components/MeanInput";
 import SpecializationChips from "../../components/SpecializationChips";
+import type { SchoolsParams } from "../../services/schools/api";
 import { useSchools } from "../../services/schools/hooks";
 import { parseMean } from "../../utils/mean";
 import SchoolCard from "./SchoolCard";
 import styles from "./Schools.module.css";
-import { useDebounce } from "../../hooks/useDebounce";
 
 export default function Schools() {
-  const filter = useSearch({ from: "/schools/" });
+  const filters = useSearch({ from: "/schools/" });
+  const navigate = useNavigate({ from: "/schools/" });
 
-  const [city, setCity] = useState(filter.city ?? "");
-  const [mean, setMean] = useState(
-    filter.mean !== undefined ? String(filter.mean) : "",
-  );
-  const [specializationId, setSpecializationId] = useState<number | null>(
-    filter.specialization_id ?? null,
-  );
-  const [search, setSearch] = useState("");
+  const setFilter = (patch: Partial<SchoolsParams>) =>
+    navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
 
-  const debounce = useDebounce(search, 300);
+  // Text inputs keep a local draft; only valid / debounced values reach the URL.
+  const [meanText, setMeanText] = useState(filters.mean?.toString() ?? "");
+  const [name, setName] = useState(filters.name ?? "");
+  const nameTimer = useRef<number | undefined>(undefined);
 
-  const { data, isLoading, error } = useSchools({
-    city: city || undefined,
-    specialization_id: specializationId || undefined,
-    mean: parseMean(mean) || undefined,
-    name: debounce.trim() || undefined,
-  });
+  useEffect(() => () => clearTimeout(nameTimer.current), []);
 
-  const parsedMean = parseMean(mean);
-  const meanInvalid = mean.trim() !== "" && parsedMean === null;
+  const changeName = (value: string, delay = 400) => {
+    setName(value);
+    clearTimeout(nameTimer.current);
+    nameTimer.current = window.setTimeout(
+      () => setFilter({ name: value.trim() || undefined }),
+      delay,
+    );
+  };
+
+  const { data, isLoading, error } = useSchools(filters);
+
+  const meanInvalid = meanText.trim() !== "" && parseMean(meanText) === null;
 
   return (
     <div className={styles.page}>
@@ -55,15 +58,15 @@ export default function Schools() {
               autoComplete="off"
               placeholder="Caută după numele liceului"
               className={`input ${styles.search}`}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              value={name}
+              onChange={(e) => changeName(e.target.value)}
             />
-            {search && (
+            {name && (
               <button
                 type="button"
                 aria-label="Șterge căutarea"
                 className={styles.clear}
-                onClick={() => setSearch("")}
+                onClick={() => changeName("", 0)}
               >
                 <X size={16} aria-hidden="true" />
               </button>
@@ -80,17 +83,32 @@ export default function Schools() {
             Filtre
           </h2>
           <div className={styles.group}>
-            <CitySelect value={city} onChange={setCity} />
+            <CitySelect
+              value={filters.city ?? ""}
+              onChange={(city) => setFilter({ city: city || undefined })}
+            />
           </div>
           <div className={styles.group}>
-            <MeanInput value={mean} onChange={setMean} invalid={meanInvalid} />
+            <MeanInput
+              value={meanText}
+              invalid={meanInvalid}
+              onChange={(v) => {
+                setMeanText(v);
+                const parsed = parseMean(v);
+                if (parsed !== null || v.trim() === "") {
+                  setFilter({ mean: parsed ?? undefined });
+                }
+              }}
+            />
           </div>
           <fieldset className={styles.fieldset}>
             <legend className={styles.legend}>Profil</legend>
             <div className={styles.chips}>
               <SpecializationChips
-                value={specializationId}
-                onChange={setSpecializationId}
+                value={filters.specialization_id ?? null}
+                onChange={(id) =>
+                  setFilter({ specialization_id: id ?? undefined })
+                }
                 showDescription
               />
             </div>

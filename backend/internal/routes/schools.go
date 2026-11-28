@@ -37,7 +37,7 @@ func (h *schoolHandler) list(w http.ResponseWriter, r *http.Request) {
 	name := strings.TrimSpace(r.URL.Query().Get("name"))
 	var schools []sqlc.School
 	if city != "" || specializationID != 0 || name != "" {
-		h.logger.Info("Searching schools by city", "city", city)
+		h.logger.Info("Searching schools by city", "city", city, "specialization_id", specializationID, "name", name)
 		schools, err = h.queries.GetSchoolsByCityAndSpecialization(r.Context(), sqlc.GetSchoolsByCityAndSpecializationParams{
 			Column1: city,
 			Column2: specializationID,

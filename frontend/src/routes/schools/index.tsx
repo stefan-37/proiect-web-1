@@ -5,7 +5,7 @@ import { schoolsQueryOptions } from "../../services/schools/hooks";
 
 export const Route = createFileRoute("/schools/")({
   validateSearch: validateSchoolsSearch,
-  loaderDeps: ({ search }) => ({ city: search.city }),
+  loaderDeps: ({ search }) => search,
   loader: ({ context: { queryClient }, deps }) =>
     void queryClient.query(schoolsQueryOptions(deps)).catch(() => {}),
   component: Schools,

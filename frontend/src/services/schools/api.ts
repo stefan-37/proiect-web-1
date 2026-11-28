@@ -8,9 +8,24 @@ export type SchoolsParams = {
   name?: string;
 };
 
-export type SchoolsSearch = SchoolsParams & {
-  mean?: number;
-};
+export function validateSchoolsSearch(
+  search: Record<string, unknown>,
+): SchoolsParams {
+  const mean = Number(search.mean);
+  const specId = Number(search.specialization_id);
+  return {
+    city:
+      typeof search.city === "string" && search.city ? search.city : undefined,
+    specialization_id:
+      search.specialization_id && !Number.isNaN(specId) ? specId : undefined,
+    mean:
+      search.mean && !Number.isNaN(mean) && mean >= 1 && mean <= 10
+        ? mean
+        : undefined,
+    name:
+      typeof search.name === "string" && search.name ? search.name : undefined,
+  };
+}
 
 export function getSchools(filters: SchoolsParams = {}): Promise<School[]> {
   const params = new URLSearchParams();
