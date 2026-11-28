@@ -1,5 +1,52 @@
 .card {
-  padding: 20px;
-  border-radius: var(--radius-card);
-  background-color: var(--card);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.name {
+  font-size: 21px;
+  line-height: 1.25;
+}
+.name a {
+  color: var(--foreground);
+  text-decoration: none;
+}
+.name a:hover {
+  text-decoration: underline;
+}
+
+.programs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex-grow: 1;
+}
+
+.programName {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.meta {
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.more {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--link);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.more:hover {
+  text-decoration: underline;
 }

@@ -1,0 +1,28 @@
+.label {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.control {
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  box-sizing: border-box;
+}
+
+.mean {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.mean:disabled {
+  background: var(--muted);
+  cursor: not-allowed;
+}
+
+.error {
+  margin: 0;
+  font-size: 14px;
+  color: var(--destructive);
+}

@@ -1,23 +1,13 @@
 import React, { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
+import CitySelect from "../../../components/CitySelect";
+import MeanInput from "../../../components/MeanInput";
 import SpecializationChips from "../../../components/SpecializationChips";
-import { useCities } from "../../../services/schools/hooks";
+import { parseMean } from "../../../utils/mean";
 import styles from "./Form.module.css";
 
-function parseGrade(value: string): number | null {
-  const n = Number(value.trim().replace(",", "."));
-  if (!value.trim() || Number.isNaN(n) || n < 1 || n > 10) return null;
-  return n;
-}
-
 export default function Form() {
-  const {
-    data: cities = [],
-    isLoading: isLoadingCities,
-    error: errorCities,
-  } = useCities();
-
   const [grade, setGrade] = useState("");
   const [unknownGrade, setUnknownGrade] = useState(false);
   const [gradeInvalid, setGradeInvalid] = useState(false);
@@ -29,7 +19,8 @@ export default function Form() {
   const navigate = useNavigate();
   function handleSubmit(e: React.SubmitEvent) {
     e.preventDefault();
-    if (!unknownGrade && grade.trim() && parseGrade(grade) === null) {
+    const parsedMean = unknownGrade ? null : parseMean(grade);
+    if (!unknownGrade && grade.trim() && parsedMean === null) {
       setGradeInvalid(true);
       return;
     }
@@ -38,6 +29,7 @@ export default function Form() {
       search: {
         city: city || undefined,
         specialization_id: specializationId ?? undefined,
+        mean: parsedMean ?? undefined,
       },
     });
   }
@@ -48,58 +40,22 @@ export default function Form() {
       className={`card ${styles.form}`}
       onSubmit={handleSubmit}
     >
-      {isLoadingCities && <p className={styles.hint}>Se încarcă...</p>}
-      {errorCities && (
-        <p role="alert" className={styles.error}>
-          {errorCities.message}
-        </p>
-      )}
-
       <div className={styles.row}>
         <div className={styles.field}>
-          <label htmlFor="media" className={styles.label}>
-            Media ta
-          </label>
-          <input
+          <MeanInput
             id="media"
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="ex. 8,75"
-            className={`input ${styles.control} ${styles.grade}`}
             value={grade}
             disabled={unknownGrade}
-            aria-invalid={gradeInvalid}
-            aria-describedby={gradeInvalid ? "media-err" : undefined}
-            onChange={(e) => {
-              setGrade(e.target.value);
+            invalid={gradeInvalid}
+            onChange={(value) => {
+              setGrade(value);
               setGradeInvalid(false);
             }}
           />
-          {gradeInvalid && (
-            <span id="media-err" role="alert" className={styles.error}>
-              Scrie o medie între 1 și 10.
-            </span>
-          )}
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="oras" className={styles.label}>
-            Orașul
-          </label>
-          <select
-            id="oras"
-            className={`input ${styles.control}`}
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-          >
-            <option value="">Toate orașele</option>
-            {cities.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <CitySelect id="oras" value={city} onChange={setCity} />
         </div>
 
         <label className={styles.checkbox}>

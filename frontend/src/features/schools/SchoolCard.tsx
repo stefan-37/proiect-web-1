@@ -8,23 +8,31 @@ type SchoolCardProp = {
 };
 
 export default function SchoolCard({ school }: SchoolCardProp) {
+  const link = {
+    to: "/schools/$schoolId",
+    params: { schoolId: String(school.school_id) },
+  } as const;
+
   return (
-    <div className={styles.card}>
-      <h2>{school.name}</h2>
-      {school.programs.map((p: Program) => (
-        <div>
-          <h5>{p.name}</h5>
-          <p>Media profilului {p.mean} </p>
-          <p>Limba de Predare {p.teaching_language}</p>
-        </div>
-      ))}
-      <Link
-        to="/schools/$schoolId"
-        params={{ schoolId: String(school.school_id) }}
-        className="btn btn--primary"
-      >
-        Vezi detalii
+    <article className={`card ${styles.card}`}>
+      <h2 className={styles.name}>
+        <Link {...link}>{school.name}</Link>
+      </h2>
+      <ul className={styles.programs}>
+        {school.programs.map((p: Program) => (
+          <li key={p.program_id}>
+            <div className={styles.programName}>{p.name}</div>
+            <div className={styles.meta}>
+              Media profilului{" "}
+              {p.mean.toLocaleString("ro-RO", { minimumFractionDigits: 2 })} ·{" "}
+              {p.teaching_language}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <Link {...link} className={styles.more}>
+        Vezi liceul →
       </Link>
-    </div>
+    </article>
   );
 }
