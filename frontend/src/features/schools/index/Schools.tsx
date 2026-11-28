@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
-import CitySelect from "../../components/CitySelect";
-import MeanInput from "../../components/MeanInput";
-import SpecializationChips from "../../components/SpecializationChips";
-import type { SchoolsParams } from "../../services/schools/api";
-import { useSchools } from "../../services/schools/hooks";
-import { parseMean } from "../../utils/mean";
+import CitySelect from "../../../components/CitySelect";
+import MeanInput from "../../../components/MeanInput";
+import SpecializationChips from "../../../components/SpecializationChips";
+import type { SchoolsParams } from "../../../services/schools/api";
+import { useSchools } from "../../../services/schools/hooks";
+import { parseMean } from "../../../utils/mean";
 import SchoolCard from "./SchoolCard";
 import styles from "./Schools.module.css";
 
@@ -74,7 +74,7 @@ export default function Schools() {
           </div>
           <div className={styles.display}>
             {data?.map((s) => (
-              <SchoolCard key={s.school_id} school={s} />
+              <SchoolCard key={s.school_id} school={s} mean={filters.mean} />
             ))}
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import Schools from "../../features/schools/Schools";
+import Schools from "../../features/schools/index/Schools";
 import { validateSchoolsSearch } from "../../services/schools/api";
 import { schoolsQueryOptions } from "../../services/schools/hooks";
 
