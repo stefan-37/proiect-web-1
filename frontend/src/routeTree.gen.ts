@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SchoolsIndexRouteImport } from './routes/schools/index'
+import { Route as SchoolsSchoolIdRouteImport } from './routes/schools/$schoolId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,30 +23,39 @@ const SchoolsIndexRoute = SchoolsIndexRouteImport.update({
   path: '/schools/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SchoolsSchoolIdRoute = SchoolsSchoolIdRouteImport.update({
+  id: '/schools/$schoolId',
+  path: '/schools/$schoolId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/schools/$schoolId': typeof SchoolsSchoolIdRoute
   '/schools/': typeof SchoolsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/schools/$schoolId': typeof SchoolsSchoolIdRoute
   '/schools': typeof SchoolsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/schools/$schoolId': typeof SchoolsSchoolIdRoute
   '/schools/': typeof SchoolsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/schools/'
+  fullPaths: '/' | '/schools/$schoolId' | '/schools/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/schools'
-  id: '__root__' | '/' | '/schools/'
+  to: '/' | '/schools/$schoolId' | '/schools'
+  id: '__root__' | '/' | '/schools/$schoolId' | '/schools/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SchoolsSchoolIdRoute: typeof SchoolsSchoolIdRoute
   SchoolsIndexRoute: typeof SchoolsIndexRoute
 }
 
@@ -65,11 +75,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SchoolsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/schools/$schoolId': {
+      id: '/schools/$schoolId'
+      path: '/schools/$schoolId'
+      fullPath: '/schools/$schoolId'
+      preLoaderRoute: typeof SchoolsSchoolIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SchoolsSchoolIdRoute: SchoolsSchoolIdRoute,
   SchoolsIndexRoute: SchoolsIndexRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
+import SpecializationChips from "../../../components/SpecializationChips";
 import { useCities } from "../../../services/schools/hooks";
-import { useSpecializations } from "../../../services/specializations/hooks";
 import styles from "./Form.module.css";
 
 function parseGrade(value: string): number | null {
@@ -12,11 +12,6 @@ function parseGrade(value: string): number | null {
 }
 
 export default function Form() {
-  const {
-    data: specializations = [],
-    isLoading: isLoadingSpecialization,
-    error: errorSpecializations,
-  } = useSpecializations();
   const {
     data: cities = [],
     isLoading: isLoadingCities,
@@ -29,10 +24,6 @@ export default function Form() {
   const [city, setCity] = useState("");
   const [specializationId, setSpecializationId] = useState<number | null>(
     null,
-  );
-
-  const selectedSpecialization = specializations.find(
-    (s) => s.specialization_id === specializationId,
   );
 
   const navigate = useNavigate();
@@ -57,12 +48,10 @@ export default function Form() {
       className={`card ${styles.form}`}
       onSubmit={handleSubmit}
     >
-      {(isLoadingSpecialization || isLoadingCities) && (
-        <p className={styles.hint}>Se încarcă...</p>
-      )}
-      {(errorSpecializations || errorCities) && (
+      {isLoadingCities && <p className={styles.hint}>Se încarcă...</p>}
+      {errorCities && (
         <p role="alert" className={styles.error}>
-          {errorSpecializations?.message ?? errorCities?.message}
+          {errorCities.message}
         </p>
       )}
 
@@ -135,33 +124,12 @@ export default function Form() {
       <fieldset className={styles.fieldset}>
         <legend className={styles.label}>Ce îți place?</legend>
         <div className={styles.chips}>
-          <button
-            type="button"
-            className="toggle"
-            aria-pressed={specializationId === null}
-            onClick={() => setSpecializationId(null)}
-          >
-            Toate
-          </button>
-          {specializations.map((s) => (
-            <button
-              key={s.specialization_id}
-              type="button"
-              className="toggle"
-              aria-pressed={s.specialization_id === specializationId}
-              onClick={() =>
-                setSpecializationId((prev) =>
-                  prev === s.specialization_id ? null : s.specialization_id,
-                )
-              }
-            >
-              {s.name}
-            </button>
-          ))}
+          <SpecializationChips
+            value={specializationId}
+            onChange={setSpecializationId}
+            showDescription
+          />
         </div>
-        {selectedSpecialization?.description && (
-          <p className={styles.hint}>{selectedSpecialization.description}</p>
-        )}
       </fieldset>
 
       <button type="submit" className={`btn btn--primary ${styles.submit}`}>

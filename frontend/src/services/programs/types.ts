@@ -3,4 +3,5 @@ export type Program = {
   name: string;
   teaching_language: string;
   mean: number;
+  specialization_id: number;
 };

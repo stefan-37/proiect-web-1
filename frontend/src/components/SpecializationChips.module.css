@@ -1,0 +1,13 @@
+.hint {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 14px;
+  color: var(--destructive);
+}
