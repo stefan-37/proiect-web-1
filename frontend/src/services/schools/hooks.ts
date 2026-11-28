@@ -14,10 +14,26 @@ export const QueryKeys = {
   school: (schoolId: number) => ["school", schoolId] as const,
 };
 
+export function yearlyMeanQueryOptions(schoolId: number) {
+  return queryOptions({
+    queryKey: [...QueryKeys.yearlyMean, schoolId],
+    queryFn: () => getYearlyMeans(schoolId),
+    staleTime: 1000 * 30,
+  });
+}
+
 export function schoolsQueryOptions(filters: SchoolsParams = {}) {
   return queryOptions({
     queryKey: QueryKeys.schools(filters),
     queryFn: () => getSchools(filters),
+    staleTime: 1000 * 30,
+  });
+}
+
+export function schoolQueryOptions(schoolId: number) {
+  return queryOptions({
+    queryKey: QueryKeys.school(schoolId),
+    queryFn: () => getSchool(schoolId),
     staleTime: 1000 * 30,
   });
 }
@@ -34,15 +50,9 @@ export function useCities() {
 }
 
 export function useYearlyMean(schoolId: number) {
-  return useQuery({
-    queryKey: [...QueryKeys.yearlyMean, schoolId],
-    queryFn: () => getYearlyMeans(schoolId),
-  });
+  return useQuery(yearlyMeanQueryOptions(schoolId));
 }
 
 export function useSchool(schoolId: number) {
-  return useQuery({
-    queryKey: QueryKeys.school(schoolId),
-    queryFn: () => getSchool(schoolId),
-  });
+  return useQuery(schoolQueryOptions(schoolId));
 }
