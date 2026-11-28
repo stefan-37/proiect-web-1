@@ -29,6 +29,7 @@ ORDER BY p.program_id;
 SELECT
 p.school_id,
 p.program_id,
+p.name,
 st.year,
 AVG(st.mean_grade) AS mean
 FROM programs p

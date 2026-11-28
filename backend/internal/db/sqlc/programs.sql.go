@@ -164,6 +164,7 @@ const listYearlyMeansBySchool = `-- name: ListYearlyMeansBySchool :many
 SELECT
 p.school_id,
 p.program_id,
+p.name,
 st.year,
 AVG(st.mean_grade) AS mean
 FROM programs p
@@ -176,6 +177,7 @@ ORDER BY p.program_id, st.year
 type ListYearlyMeansBySchoolRow struct {
 	SchoolID  int32   `json:"school_id"`
 	ProgramID int32   `json:"program_id"`
+	Name      string  `json:"name"`
 	Year      int32   `json:"year"`
 	Mean      float64 `json:"mean"`
 }
@@ -192,6 +194,7 @@ func (q *Queries) ListYearlyMeansBySchool(ctx context.Context, schoolID int32) (
 		if err := rows.Scan(
 			&i.SchoolID,
 			&i.ProgramID,
+			&i.Name,
 			&i.Year,
 			&i.Mean,
 		); err != nil {
