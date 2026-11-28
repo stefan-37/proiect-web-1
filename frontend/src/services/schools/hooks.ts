@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { getCities, getSchools, type SchoolsParams } from "./api";
 
 export const QueryKeys = {
@@ -6,11 +6,16 @@ export const QueryKeys = {
   cities: ["city"] as const,
 };
 
+export function schoolsQueryOptions(filters: SchoolsParams = {}) {
+     return queryOptions({
+       queryKey: QueryKeys.schools(filters),
+       queryFn: () => getSchools(filters),
+	staleTime: 1000 * 30,
+     });
+   }
+
 export function useSchools(filters: SchoolsParams = {}) {
-  return useQuery({
-    queryKey: QueryKeys.schools(filters),
-    queryFn: () => getSchools(filters),
-  });
+  return useQuery(schoolsQueryOptions(filters));
 }
 
 export function useCities() {

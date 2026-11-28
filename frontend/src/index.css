@@ -13,6 +13,15 @@
 
   --foreground:       light-dark(#09090b, #f4f4f5);
   --muted-foreground: light-dark(#63636c, #a1a1aa);
+  --foreground-2:     light-dark(#3f3f46, #d4d4d8);
+  --input-fill:       light-dark(#ffffff, #09090b);
+  --chip-border:      light-dark(#d4d4d8, #27272a);
+
+  --accent-soft:            light-dark(#eff6ff, #172554);
+  --accent-soft-foreground: light-dark(#1e3a8a, #bfdbfe);
+
+  --shadow:      light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.4));
+  --shadow-card: light-dark(0 1px 3px rgba(0, 0, 0, 0.06), none);
 
   --primary:            light-dark(#2563eb, #3b82f6);
   --primary-foreground: light-dark(#ffffff, #0f172a);

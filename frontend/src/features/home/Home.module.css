@@ -1,0 +1,11 @@
+.hero {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(64px, 14vw, 180px) 20px clamp(32px, 6vw, 56px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(24px, 6vw, 48px);
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+}

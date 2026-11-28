@@ -1,0 +1,115 @@
+.form {
+  flex: 1 1 380px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.field {
+  flex: 1 1 160px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.control {
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  box-sizing: border-box;
+}
+
+.grade {
+  font-size: 24px;
+  font-weight: 600;
+}
+.grade:disabled {
+  background: var(--muted);
+  cursor: not-allowed;
+}
+
+.checkbox {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.checkbox input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.notice {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--muted);
+  font-size: 14px;
+}
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.fieldset legend {
+  margin-bottom: 10px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hint {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.error {
+  margin: 0;
+  font-size: 14px;
+  color: var(--destructive);
+}
+
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+}
+.submit:hover {
+  background: var(--link);
+}
+
+@media (max-width: 640px) {
+  .submit {
+    position: sticky;
+    bottom: 12px;
+    z-index: 4;
+  }
+}
