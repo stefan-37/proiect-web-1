@@ -65,17 +65,19 @@ SELECT DISTINCT s.school_id, s.name, s.city
 FROM schools s
 LEFT JOIN programs p ON p.school_id = s.school_id
 WHERE s.city ILIKE CONCAT('%', $1::text, '%') AND
-    ($2::int = 0 OR p.specialization_id = $2)
+    ($2::int = 0 OR p.specialization_id = $2) AND
+   s.name ILIKE CONCAT('%', $3::text, '%')
 ORDER BY s.school_id
 `
 
 type GetSchoolsByCityAndSpecializationParams struct {
 	Column1 string `json:"column_1"`
 	Column2 int32  `json:"column_2"`
+	Column3 string `json:"column_3"`
 }
 
 func (q *Queries) GetSchoolsByCityAndSpecialization(ctx context.Context, arg GetSchoolsByCityAndSpecializationParams) ([]School, error) {
-	rows, err := q.db.Query(ctx, getSchoolsByCityAndSpecialization, arg.Column1, arg.Column2)
+	rows, err := q.db.Query(ctx, getSchoolsByCityAndSpecialization, arg.Column1, arg.Column2, arg.Column3)
 	if err != nil {
 		return nil, err
 	}

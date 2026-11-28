@@ -14,7 +14,8 @@ SELECT DISTINCT s.*
 FROM schools s
 LEFT JOIN programs p ON p.school_id = s.school_id
 WHERE s.city ILIKE CONCAT('%', $1::text, '%') AND
-    ($2::int = 0 OR p.specialization_id = $2)
+    ($2::int = 0 OR p.specialization_id = $2) AND
+   s.name ILIKE CONCAT('%', $3::text, '%')
 ORDER BY s.school_id;
 
 -- name: GetCities :many

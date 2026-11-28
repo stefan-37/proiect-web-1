@@ -8,6 +8,7 @@ import { useSchools } from "../../services/schools/hooks";
 import { parseMean } from "../../utils/mean";
 import SchoolCard from "./SchoolCard";
 import styles from "./Schools.module.css";
+import { useDebounce } from "../../hooks/useDebounce";
 
 export default function Schools() {
   const filter = useSearch({ from: "/schools/" });
@@ -21,26 +22,17 @@ export default function Schools() {
   );
   const [search, setSearch] = useState("");
 
+  const debounce = useDebounce(search, 300);
+
   const { data, isLoading, error } = useSchools({
     city: city || undefined,
+    specialization_id: specializationId || undefined,
+    mean: parseMean(mean) || undefined,
+    name: debounce.trim() || undefined,
   });
 
   const parsedMean = parseMean(mean);
   const meanInvalid = mean.trim() !== "" && parsedMean === null;
-  const query = search.trim().toLowerCase();
-
-  const filteredSchools = data
-    ?.filter((s) => !query || s.name.toLowerCase().includes(query))
-    .map((s) => ({
-      ...s,
-      programs: s.programs.filter(
-        (p) =>
-          (specializationId === null ||
-            p.specialization_id === specializationId) &&
-          (parsedMean === null || p.mean <= parsedMean),
-      ),
-    }))
-    .filter((s) => s.programs.length > 0);
 
   return (
     <div className={styles.page}>
@@ -52,7 +44,11 @@ export default function Schools() {
             <label htmlFor="q" className={styles.srOnly}>
               Caută liceu după nume
             </label>
-            <Search size={18} aria-hidden="true" className={styles.searchIcon} />
+            <Search
+              size={18}
+              aria-hidden="true"
+              className={styles.searchIcon}
+            />
             <input
               id="q"
               type="search"
@@ -74,7 +70,7 @@ export default function Schools() {
             )}
           </div>
           <div className={styles.display}>
-            {filteredSchools?.map((s) => (
+            {data?.map((s) => (
               <SchoolCard key={s.school_id} school={s} />
             ))}
           </div>

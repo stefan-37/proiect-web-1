@@ -34,12 +34,14 @@ func (h *schoolHandler) list(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid mean", http.StatusBadRequest)
 		return
 	}
+	name := strings.TrimSpace(r.URL.Query().Get("name"))
 	var schools []sqlc.School
-	if city != "" || specializationID != 0 {
+	if city != "" || specializationID != 0 || name != "" {
 		h.logger.Info("Searching schools by city", "city", city)
 		schools, err = h.queries.GetSchoolsByCityAndSpecialization(r.Context(), sqlc.GetSchoolsByCityAndSpecializationParams{
 			Column1: city,
 			Column2: specializationID,
+			Column3: name,
 		})
 	} else {
 		h.logger.Info("Fetching schools")
@@ -73,8 +75,8 @@ func (h *schoolHandler) list(w http.ResponseWriter, r *http.Request) {
 	for _, s := range schools {
 		progs := bySchool[s.SchoolID]
 		if mean != 0 && len(progs) == 0 {
-			    continue
-			}
+			continue
+		}
 		if progs == nil {
 			progs = []sqlc.ListProgramsRow{}
 		}
