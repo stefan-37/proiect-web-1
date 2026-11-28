@@ -37,3 +37,17 @@ func readOptionalId(r *http.Request, name string) (int32, error) {
 	}
 	return id, nil
 }
+
+func readMean(r *http.Request) (float64, error) {
+	var mean float64
+	if raw := r.URL.Query().Get("mean"); raw == "" {
+		return 0, nil
+	} else {
+		n, err := strconv.ParseFloat(raw, 64)
+		if err != nil {
+			return 0, err
+		}
+		mean = float64(n)
+	}
+	return mean, nil
+}

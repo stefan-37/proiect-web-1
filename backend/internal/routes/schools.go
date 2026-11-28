@@ -29,6 +29,11 @@ func (h *schoolHandler) list(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid specialization ID", http.StatusBadRequest)
 		return
 	}
+	mean, err := readMean(r)
+	if err != nil {
+		http.Error(w, "Invalid mean", http.StatusBadRequest)
+		return
+	}
 	var schools []sqlc.School
 	if city != "" || specializationID != 0 {
 		h.logger.Info("Searching schools by city", "city", city)
@@ -58,12 +63,18 @@ func (h *schoolHandler) list(w http.ResponseWriter, r *http.Request) {
 		if specializationID != 0 && p.SpecializationID != specializationID {
 			continue
 		}
+		if mean != 0 && p.Mean > mean {
+			continue
+		}
 		bySchool[p.SchoolID] = append(bySchool[p.SchoolID], p)
 	}
 
 	res := make([]schoolResponse, 0, len(schools))
 	for _, s := range schools {
 		progs := bySchool[s.SchoolID]
+		if mean != 0 && len(progs) == 0 {
+			    continue
+			}
 		if progs == nil {
 			progs = []sqlc.ListProgramsRow{}
 		}
