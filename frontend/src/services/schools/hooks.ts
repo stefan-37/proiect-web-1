@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { infiniteQueryOptions, queryOptions, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
   getCities,
   getSchool,
@@ -23,9 +23,11 @@ export function yearlyMeanQueryOptions(schoolId: number) {
 }
 
 export function schoolsQueryOptions(filters: SchoolsParams = {}) {
-  return queryOptions({
+  return infiniteQueryOptions({
     queryKey: QueryKeys.schools(filters),
-    queryFn: () => getSchools(filters),
+    queryFn: ({ pageParam }) => getSchools(filters, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => lastPage.next_offset ?? undefined,
     staleTime: 1000 * 30,
   });
 }
@@ -39,7 +41,7 @@ export function schoolQueryOptions(schoolId: number) {
 }
 
 export function useSchools(filters: SchoolsParams = {}) {
-  return useQuery(schoolsQueryOptions(filters));
+  return useInfiniteQuery(schoolsQueryOptions(filters));
 }
 
 export function useCities() {

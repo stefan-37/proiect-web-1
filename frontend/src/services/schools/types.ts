@@ -7,6 +7,12 @@ export type School = {
   programs: Program[];
 };
 
+export type PaginatedSchools = {
+  items: School[];
+  total: number;
+  next_offset: number | null;
+};
+
 export type YearlyMean = {
   school_id: number;
   program_id: number;

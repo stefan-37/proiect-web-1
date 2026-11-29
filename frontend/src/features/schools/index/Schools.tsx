@@ -33,7 +33,17 @@ export default function Schools() {
     );
   };
 
-  const { data, isLoading, error } = useSchools(filters);
+  const {
+    data,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useSchools(filters);
+
+  const schools = data?.pages.flatMap((page) => page.items) ?? [];
+  const total = data?.pages[0]?.total ?? 0;
 
   const meanInvalid = meanText.trim() !== "" && parseMean(meanText) === null;
 
@@ -73,10 +83,27 @@ export default function Schools() {
             )}
           </div>
           <div className={styles.display}>
-            {data?.map((s) => (
+            {schools.map((s) => (
               <SchoolCard key={s.school_id} school={s} mean={filters.mean} />
             ))}
           </div>
+          {schools.length > 0 && (
+            <div className={styles.loadMore}>
+              <p className={styles.count}>
+                Afișate {schools.length} din {total} licee
+              </p>
+              {hasNextPage && (
+                <button
+                  type="button"
+                  className="btn btn--outline"
+                  disabled={isFetchingNextPage}
+                  onClick={() => fetchNextPage()}
+                >
+                  {isFetchingNextPage ? "Se încarcă..." : "Încarcă mai multe"}
+                </button>
+              )}
+            </div>
+          )}
         </div>
         <aside aria-labelledby="filtre-t" className={`card ${styles.filters}`}>
           <h2 id="filtre-t" className={styles.filtersTitle}>

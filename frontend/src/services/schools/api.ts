@@ -1,5 +1,5 @@
 import { apiGet } from "../api";
-import type { School, YearlyMean } from "./types";
+import type { PaginatedSchools, School, YearlyMean } from "./types";
 
 export type SchoolsParams = {
   city?: string;
@@ -27,16 +27,22 @@ export function validateSchoolsSearch(
   };
 }
 
-export function getSchools(filters: SchoolsParams = {}): Promise<School[]> {
+export function getSchools(
+  filters: SchoolsParams = {},
+  offset = 0,
+  limit = 6,
+): Promise<PaginatedSchools> {
   const params = new URLSearchParams();
   if (filters.city) params.set("city", filters.city);
   if (filters.specialization_id)
     params.set("specialization_id", filters.specialization_id.toString());
   if (filters.mean) params.set("mean", filters.mean.toString());
   if (filters.name) params.set("name", filters.name);
+  params.set("offset", offset.toString());
+  params.set("limit", limit.toString());
 
   const query = params.toString();
-  return apiGet<School[]>(query ? `/schools?${query}` : "/schools");
+  return apiGet<PaginatedSchools>(query ? `/schools?${query}` : "/schools");
 }
 
 export function getCities(): Promise<string[]> {

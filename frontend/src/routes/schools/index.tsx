@@ -7,6 +7,6 @@ export const Route = createFileRoute("/schools/")({
   validateSearch: validateSchoolsSearch,
   loaderDeps: ({ search }) => search,
   loader: ({ context: { queryClient }, deps }) =>
-    void queryClient.query(schoolsQueryOptions(deps)).catch(() => {}),
+    void queryClient.infiniteQuery(schoolsQueryOptions(deps)).catch(() => {}),
   component: Schools,
 });
