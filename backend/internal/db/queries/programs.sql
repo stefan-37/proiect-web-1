@@ -9,21 +9,18 @@ INSERT INTO programs(
 );
 
 -- name: ListPrograms :many
-SELECT p.*,
-    AVG(s.mean_grade) AS mean
-FROM programs p
-LEFT JOIN students s ON s.program_id = p.program_id
-GROUP BY p.program_id
-ORDER BY p.program_id;
+SELECT * FROM program_mean
+ORDER BY program_id;
 
 -- name: ListProgramsBySchool :many
-SELECT p.*,
-    AVG(s.mean_grade) AS mean
-FROM programs p
-LEFT JOIN students s ON s.program_id = p.program_id
-WHERE p.school_id = $1
-GROUP BY p.program_id
-ORDER BY p.program_id;
+SELECT * FROM program_mean
+WHERE school_id = $1
+ORDER BY program_id;
+
+-- name: ListProgramsBySchoolIDs :many
+SELECT * FROM program_mean
+WHERE school_id = ANY($1::int[])
+ORDER BY program_id;
 
 -- name: ListYearlyMeansBySchool :many
 SELECT
@@ -39,9 +36,5 @@ GROUP BY p.program_id, st.year
 ORDER BY p.program_id, st.year;
 
 -- name: GetProgram :one
-SELECT p.*,
-    AVG(s.mean_grade) AS mean
-FROM programs p
-LEFT JOIN students s ON s.program_id = p.program_id
-WHERE p.program_id = $1
-GROUP BY p.program_id;
+SELECT * FROM program_mean
+WHERE program_id = $1;

@@ -1,0 +1,5 @@
+CREATE VIEW program_mean AS
+SELECT p.*, COALESCE(AVG(s.mean_grade), 0)::double precision AS mean
+FROM programs p
+LEFT JOIN students s ON s.program_id = p.program_id
+GROUP BY p.program_id;

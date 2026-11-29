@@ -25,7 +25,7 @@ func registerSchoolRoutes(mux *http.ServeMux, queries *sqlc.Queries, logger *slo
 
 func (h *schoolHandler) list(w http.ResponseWriter, r *http.Request) {
 	city := strings.TrimSpace(r.URL.Query().Get("city"))
-	specializationID, err := readOptionalId(r, "specialization_id")
+	specializationID, err := readOptionalInt(r, "specialization_id")
 	if err != nil {
 		http.Error(w, "Invalid specialization ID", http.StatusBadRequest)
 		return
@@ -36,32 +36,73 @@ func (h *schoolHandler) list(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name := strings.TrimSpace(r.URL.Query().Get("name"))
-	var schools []sqlc.School
-	if city != "" || specializationID != 0 || name != "" {
-		h.logger.Info("Searching schools by city", "city", city, "specialization_id", specializationID, "name", name)
-		schools, err = h.queries.GetSchoolsByCityAndSpecialization(r.Context(), sqlc.GetSchoolsByCityAndSpecializationParams{
-			Column1: city,
-			Column2: specializationID,
-			Column3: name,
-		})
-	} else {
-		h.logger.Info("Fetching schools")
-		schools, err = h.queries.ListSchools(r.Context())
+
+	offset, err := readOptionalInt(r, "offset")
+	if err != nil {
+		http.Error(w, "Invalid offset", http.StatusBadRequest)
+		return
 	}
+	limit, err := readOptionalInt(r, "limit")
+	if err != nil {
+		http.Error(w, "Invalid limit", http.StatusBadRequest)
+		return
+	}
+
+	if offset < 0 {
+		http.Error(w, "Invalid offset", http.StatusBadRequest)
+		return
+	}
+	if limit == 0 {
+		limit = 12
+	} else if limit < 0 {
+		http.Error(w, "Invalid limit", http.StatusBadRequest)
+		return
+	} else if limit > 50 {
+		limit = 50
+	}
+
+	h.logger.Info("Searching schools",
+		"city", city,
+		"specialization_id", specializationID,
+		"name", name,
+		"mean", mean,
+		"offset", offset,
+		"limit", limit,
+		"offset", offset,
+	 	"limit", limit,
+	)
+
+	schools, err := h.queries.GetSchoolsByCityAndSpecialization(r.Context(), sqlc.GetSchoolsByCityAndSpecializationParams{
+		City:             city,
+		SpecializationID: specializationID,
+		Name:             name,
+		Mean:             mean,
+		PageOffset:       offset,
+		PageLimit:        limit,
+	})
 	if err != nil {
 		h.logger.Error("Failed to fetch schools", "error", err)
 		http.Error(w, "Failed to fetch schools", http.StatusInternalServerError)
 		return
 	}
 
-	programs, err := h.queries.ListPrograms(r.Context())
+	if len(schools) == 0 {
+		writeJSON(w, http.StatusOK, paginatedSchoolResponse{Items: []schoolResponse{}})
+		return
+	}
+
+	ids := make([]int32, 0, len(schools))
+	for _, s := range schools {
+		ids = append(ids, s.SchoolID)
+	}
+	programs, err := h.queries.ListProgramsBySchoolIDs(r.Context(), ids)
 	if err != nil {
 		h.logger.Error("Failed to fetch programs", "error", err)
 		http.Error(w, "Failed to fetch programs", http.StatusInternalServerError)
 		return
 	}
 
-	bySchool := make(map[int32][]sqlc.ListProgramsRow, len(schools))
+	bySchool := make(map[int32][]sqlc.ProgramMean, len(schools))
 	for _, p := range programs {
 		if specializationID != 0 && p.SpecializationID != specializationID {
 			continue
@@ -75,17 +116,28 @@ func (h *schoolHandler) list(w http.ResponseWriter, r *http.Request) {
 	res := make([]schoolResponse, 0, len(schools))
 	for _, s := range schools {
 		progs := bySchool[s.SchoolID]
-		if mean != 0 && len(progs) == 0 {
-			continue
-		}
 		if progs == nil {
-			progs = []sqlc.ListProgramsRow{}
+			progs = []sqlc.ProgramMean{}
 		}
-		res = append(res, schoolResponse{School: s, Programs: progs})
+		res = append(res, schoolResponse{
+			School:   sqlc.School{SchoolID: s.SchoolID, Name: s.Name, City: s.City},
+			Programs: progs,
+		})
 	}
 
-	h.logger.Info("Fetched schools", "count", len(res))
-	writeJSON(w, http.StatusOK, res)
+	total := schools[0].TotalCount
+	var nextOffset *int32
+	if int64(offset)+int64(len(schools)) < total {
+		n := offset + int32(len(schools))
+		nextOffset = &n
+	}
+
+	h.logger.Info("Fetched schools", "count", len(res), "total", total)
+	writeJSON(w, http.StatusOK, paginatedSchoolResponse{
+		Items:      res,
+		Total:      total,
+		NextOffset: nextOffset,
+	})
 }
 
 func (h *schoolHandler) getByID(w http.ResponseWriter, r *http.Request) {
@@ -114,14 +166,13 @@ func (h *schoolHandler) getByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	progs := make([]sqlc.ListProgramsRow, len(rows))
-	for i, p := range rows {
-		progs[i] = sqlc.ListProgramsRow(p)
+	if rows == nil {
+		rows = []sqlc.ProgramMean{}
 	}
 
 	writeJSON(w, http.StatusOK, schoolResponse{
 		School:   school,
-		Programs: progs,
+		Programs: rows,
 	})
 }
 

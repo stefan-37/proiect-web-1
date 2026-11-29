@@ -29,7 +29,7 @@ func (h *programHandler) list(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if programs == nil {
-		programs = []sqlc.ListProgramsRow{}
+		programs = []sqlc.ProgramMean{}
 	}
 	writeJSON(w, http.StatusOK, programs)
 }

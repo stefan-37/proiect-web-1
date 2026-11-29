@@ -38,26 +38,13 @@ func (q *Queries) CreateProgram(ctx context.Context, arg CreateProgramParams) er
 }
 
 const getProgram = `-- name: GetProgram :one
-SELECT p.program_id, p.name, p.teaching_language, p.school_id, p.specialization_id,
-    AVG(s.mean_grade) AS mean
-FROM programs p
-LEFT JOIN students s ON s.program_id = p.program_id
-WHERE p.program_id = $1
-GROUP BY p.program_id
+SELECT program_id, name, teaching_language, school_id, specialization_id, mean FROM program_mean
+WHERE program_id = $1
 `
 
-type GetProgramRow struct {
-	ProgramID        int32   `json:"program_id"`
-	Name             string  `json:"name"`
-	TeachingLanguage string  `json:"teaching_language"`
-	SchoolID         int32   `json:"school_id"`
-	SpecializationID int32   `json:"specialization_id"`
-	Mean             float64 `json:"mean"`
-}
-
-func (q *Queries) GetProgram(ctx context.Context, programID int32) (GetProgramRow, error) {
+func (q *Queries) GetProgram(ctx context.Context, programID int32) (ProgramMean, error) {
 	row := q.db.QueryRow(ctx, getProgram, programID)
-	var i GetProgramRow
+	var i ProgramMean
 	err := row.Scan(
 		&i.ProgramID,
 		&i.Name,
@@ -70,32 +57,19 @@ func (q *Queries) GetProgram(ctx context.Context, programID int32) (GetProgramRo
 }
 
 const listPrograms = `-- name: ListPrograms :many
-SELECT p.program_id, p.name, p.teaching_language, p.school_id, p.specialization_id,
-    AVG(s.mean_grade) AS mean
-FROM programs p
-LEFT JOIN students s ON s.program_id = p.program_id
-GROUP BY p.program_id
-ORDER BY p.program_id
+SELECT program_id, name, teaching_language, school_id, specialization_id, mean FROM program_mean
+ORDER BY program_id
 `
 
-type ListProgramsRow struct {
-	ProgramID        int32   `json:"program_id"`
-	Name             string  `json:"name"`
-	TeachingLanguage string  `json:"teaching_language"`
-	SchoolID         int32   `json:"school_id"`
-	SpecializationID int32   `json:"specialization_id"`
-	Mean             float64 `json:"mean"`
-}
-
-func (q *Queries) ListPrograms(ctx context.Context) ([]ListProgramsRow, error) {
+func (q *Queries) ListPrograms(ctx context.Context) ([]ProgramMean, error) {
 	rows, err := q.db.Query(ctx, listPrograms)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []ListProgramsRow
+	var items []ProgramMean
 	for rows.Next() {
-		var i ListProgramsRow
+		var i ProgramMean
 		if err := rows.Scan(
 			&i.ProgramID,
 			&i.Name,
@@ -115,33 +89,53 @@ func (q *Queries) ListPrograms(ctx context.Context) ([]ListProgramsRow, error) {
 }
 
 const listProgramsBySchool = `-- name: ListProgramsBySchool :many
-SELECT p.program_id, p.name, p.teaching_language, p.school_id, p.specialization_id,
-    AVG(s.mean_grade) AS mean
-FROM programs p
-LEFT JOIN students s ON s.program_id = p.program_id
-WHERE p.school_id = $1
-GROUP BY p.program_id
-ORDER BY p.program_id
+SELECT program_id, name, teaching_language, school_id, specialization_id, mean FROM program_mean
+WHERE school_id = $1
+ORDER BY program_id
 `
 
-type ListProgramsBySchoolRow struct {
-	ProgramID        int32   `json:"program_id"`
-	Name             string  `json:"name"`
-	TeachingLanguage string  `json:"teaching_language"`
-	SchoolID         int32   `json:"school_id"`
-	SpecializationID int32   `json:"specialization_id"`
-	Mean             float64 `json:"mean"`
-}
-
-func (q *Queries) ListProgramsBySchool(ctx context.Context, schoolID int32) ([]ListProgramsBySchoolRow, error) {
+func (q *Queries) ListProgramsBySchool(ctx context.Context, schoolID int32) ([]ProgramMean, error) {
 	rows, err := q.db.Query(ctx, listProgramsBySchool, schoolID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []ListProgramsBySchoolRow
+	var items []ProgramMean
 	for rows.Next() {
-		var i ListProgramsBySchoolRow
+		var i ProgramMean
+		if err := rows.Scan(
+			&i.ProgramID,
+			&i.Name,
+			&i.TeachingLanguage,
+			&i.SchoolID,
+			&i.SpecializationID,
+			&i.Mean,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listProgramsBySchoolIDs = `-- name: ListProgramsBySchoolIDs :many
+SELECT program_id, name, teaching_language, school_id, specialization_id, mean FROM program_mean
+WHERE school_id = ANY($1::int[])
+ORDER BY program_id
+`
+
+func (q *Queries) ListProgramsBySchoolIDs(ctx context.Context, dollar_1 []int32) ([]ProgramMean, error) {
+	rows, err := q.db.Query(ctx, listProgramsBySchoolIDs, dollar_1)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ProgramMean
+	for rows.Next() {
+		var i ProgramMean
 		if err := rows.Scan(
 			&i.ProgramID,
 			&i.Name,

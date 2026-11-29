@@ -10,13 +10,21 @@ SELECT * FROM schools
 WHERE school_id = $1;
 
 -- name: GetSchoolsByCityAndSpecialization :many
-SELECT DISTINCT s.*
+SELECT DISTINCT s.*, COUNT(*) OVER() as total_count
 FROM schools s
-LEFT JOIN programs p ON p.school_id = s.school_id
-WHERE s.city ILIKE CONCAT('%', $1::text, '%') AND
-    ($2::int = 0 OR p.specialization_id = $2) AND
-   s.name ILIKE CONCAT('%', $3::text, '%')
-ORDER BY s.school_id;
+WHERE s.city ILIKE '%' || sqlc.arg(city)::text || '%'
+      AND s.name ILIKE '%' || sqlc.arg(name)::text || '%'
+      AND (
+        (sqlc.arg(specialization_id)::int = 0 AND sqlc.arg(mean)::float8 = 0)
+        OR EXISTS (
+            SELECT 1 FROM program_mean p
+            WHERE p.school_id = s.school_id
+                AND (sqlc.arg(specialization_id)::int = 0 OR p.specialization_id = sqlc.arg(specialization_id))
+                AND (sqlc.arg(mean)::float8 = 0 OR p.mean <= sqlc.arg(mean))
+                )
+	)
+ORDER BY s.school_id
+LIMIT sqlc.arg(page_limit) OFFSET sqlc.arg(page_offset);
 
 -- name: GetCities :many
 SELECT DISTINCT city FROM schools

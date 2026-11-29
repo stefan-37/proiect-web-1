@@ -16,6 +16,15 @@ type Program struct {
 	SpecializationID int32  `json:"specialization_id"`
 }
 
+type ProgramMean struct {
+	ProgramID        int32   `json:"program_id"`
+	Name             string  `json:"name"`
+	TeachingLanguage string  `json:"teaching_language"`
+	SchoolID         int32   `json:"school_id"`
+	SpecializationID int32   `json:"specialization_id"`
+	Mean             float64 `json:"mean"`
+}
+
 type School struct {
 	SchoolID int32  `json:"school_id"`
 	Name     string `json:"name"`

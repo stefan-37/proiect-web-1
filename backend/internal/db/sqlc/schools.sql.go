@@ -61,31 +61,61 @@ func (q *Queries) GetSchool(ctx context.Context, schoolID int32) (School, error)
 }
 
 const getSchoolsByCityAndSpecialization = `-- name: GetSchoolsByCityAndSpecialization :many
-SELECT DISTINCT s.school_id, s.name, s.city
+SELECT DISTINCT s.school_id, s.name, s.city, COUNT(*) OVER() as total_count
 FROM schools s
-LEFT JOIN programs p ON p.school_id = s.school_id
-WHERE s.city ILIKE CONCAT('%', $1::text, '%') AND
-    ($2::int = 0 OR p.specialization_id = $2) AND
-   s.name ILIKE CONCAT('%', $3::text, '%')
+WHERE s.city ILIKE '%' || $1::text || '%'
+      AND s.name ILIKE '%' || $2::text || '%'
+      AND (
+        ($3::int = 0 AND $4::float8 = 0)
+        OR EXISTS (
+            SELECT 1 FROM program_mean p
+            WHERE p.school_id = s.school_id
+                AND ($3::int = 0 OR p.specialization_id = $3)
+                AND ($4::float8 = 0 OR p.mean <= $4)
+                )
+	)
 ORDER BY s.school_id
+LIMIT $6 OFFSET $5
 `
 
 type GetSchoolsByCityAndSpecializationParams struct {
-	Column1 string `json:"column_1"`
-	Column2 int32  `json:"column_2"`
-	Column3 string `json:"column_3"`
+	City             string  `json:"city"`
+	Name             string  `json:"name"`
+	SpecializationID int32   `json:"specialization_id"`
+	Mean             float64 `json:"mean"`
+	PageOffset       int32   `json:"page_offset"`
+	PageLimit        int32   `json:"page_limit"`
 }
 
-func (q *Queries) GetSchoolsByCityAndSpecialization(ctx context.Context, arg GetSchoolsByCityAndSpecializationParams) ([]School, error) {
-	rows, err := q.db.Query(ctx, getSchoolsByCityAndSpecialization, arg.Column1, arg.Column2, arg.Column3)
+type GetSchoolsByCityAndSpecializationRow struct {
+	SchoolID   int32  `json:"school_id"`
+	Name       string `json:"name"`
+	City       string `json:"city"`
+	TotalCount int64  `json:"total_count"`
+}
+
+func (q *Queries) GetSchoolsByCityAndSpecialization(ctx context.Context, arg GetSchoolsByCityAndSpecializationParams) ([]GetSchoolsByCityAndSpecializationRow, error) {
+	rows, err := q.db.Query(ctx, getSchoolsByCityAndSpecialization,
+		arg.City,
+		arg.Name,
+		arg.SpecializationID,
+		arg.Mean,
+		arg.PageOffset,
+		arg.PageLimit,
+	)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []School
+	var items []GetSchoolsByCityAndSpecializationRow
 	for rows.Next() {
-		var i School
-		if err := rows.Scan(&i.SchoolID, &i.Name, &i.City); err != nil {
+		var i GetSchoolsByCityAndSpecializationRow
+		if err := rows.Scan(
+			&i.SchoolID,
+			&i.Name,
+			&i.City,
+			&i.TotalCount,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

@@ -24,7 +24,7 @@ func readId(r *http.Request) (int32, error) {
 	return int32(int_id), nil
 }
 
-func readOptionalId(r *http.Request, name string) (int32, error) {
+func readOptionalInt(r *http.Request, name string) (int32, error) {
 	var id int32
 	if raw := r.URL.Query().Get(name); raw == "" {
 		return 0, nil
