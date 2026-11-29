@@ -8,12 +8,13 @@ import (
 	"log"
 	"log/slog"
 	"net/http"
+	"os"
 	"os/signal"
 	"syscall"
 	"time"
 )
 
-const dbUrl = "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
+const defaultDBUrl = "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable"
 
 func main() {
 
@@ -23,6 +24,11 @@ func main() {
 		syscall.SIGTERM,
 	)
 	defer stop()
+
+	dbUrl := os.Getenv("DATABASE_URL")
+	if dbUrl == "" {
+		dbUrl = defaultDBUrl
+	}
 
 	mux := http.NewServeMux()
 
