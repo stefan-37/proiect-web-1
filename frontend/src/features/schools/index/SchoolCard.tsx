@@ -33,7 +33,7 @@ export default function SchoolCard({ school, mean }: SchoolCardProp) {
           </li>
         ))}
       </ul>
-      <Link {...link} className={styles.more}>
+      <Link {...link} className={styles.more} preload="intent">
         Vezi liceul →
       </Link>
     </article>
