@@ -9,6 +9,7 @@ import { useSchools } from "../../../services/schools/hooks";
 import { parseMean } from "../../../utils/mean";
 import SchoolCard from "./SchoolCard";
 import styles from "./Schools.module.css";
+import SchoolCardSkeleton from "./SchoolCardSkeleton";
 
 export default function Schools() {
   const filters = useSearch({ from: "/schools/" });
@@ -49,7 +50,6 @@ export default function Schools() {
 
   return (
     <div className={styles.page}>
-      {isLoading && <p>Loading...</p>}
       {error && <p>Error: {error.message}</p>}
       <div className={styles.content}>
         <div className={styles.results}>
@@ -82,10 +82,18 @@ export default function Schools() {
               </button>
             )}
           </div>
-          <div className={styles.display}>
-            {schools.map((s) => (
-              <SchoolCard key={s.school_id} school={s} mean={filters.mean} />
-            ))}
+          <div className={styles.display} aria-busy={isLoading || undefined}>
+            {isLoading
+              ? Array.from({ length: 6 }, (_, i) => (
+                  <SchoolCardSkeleton key={i} />
+                ))
+              : schools.map((s) => (
+                  <SchoolCard
+                    key={s.school_id}
+                    school={s}
+                    mean={filters.mean}
+                  />
+                ))}
           </div>
           {schools.length > 0 && (
             <div className={styles.loadMore}>

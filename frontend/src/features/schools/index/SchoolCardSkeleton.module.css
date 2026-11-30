@@ -1,0 +1,51 @@
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.program {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.line {
+  display: block;
+  border-radius: var(--radius-badge);
+  background: var(--divider);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.titleLine {
+  height: 21px;
+}
+
+.programLine {
+  height: 16px;
+}
+
+.metaLine {
+  height: 14px;
+}
+
+.moreLine {
+  height: 15px;
+  width: 108px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    animation: none;
+  }
+}
