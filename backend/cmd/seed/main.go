@@ -254,6 +254,10 @@ func run(ctx context.Context, conn *pgx.Conn, rng *rand.Rand, reset bool) (stats
 	}
 	s.students = int(n)
 
+	if _, err := tx.Exec(ctx, "REFRESH MATERIALIZED VIEW program_mean"); err != nil {
+		return s, fmt.Errorf("refresh program_mean: %w", err)
+	}
+
 	return s, tx.Commit(ctx)
 }
 
