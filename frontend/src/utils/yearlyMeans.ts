@@ -8,13 +8,20 @@ export type YearRow = Record<string, number>;
 
 export const seriesKey = (programId: number) => `p_${programId}`;
 
+const normalizeLanguage = (lang: string) =>
+  lang
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
+
 /** Display name for a program, adding teaching language when duplicated or non-Romanian. */
 export function programLabel(
   program: Pick<Program, "name" | "teaching_language">,
   siblings: Pick<Program, "name">[],
 ): string {
   const duplicate = siblings.filter((s) => s.name === program.name).length > 1;
-  if (duplicate || program.teaching_language.toLowerCase() !== "romana") {
+  if (duplicate || normalizeLanguage(program.teaching_language) !== "romana") {
     return `${program.name} (${program.teaching_language})`;
   }
   return program.name;

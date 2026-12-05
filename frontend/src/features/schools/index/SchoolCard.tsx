@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { Program } from "../../../services/programs/types";
 import type { School } from "../../../services/schools/types";
+import { formatMean } from "../../../utils/yearlyMeans";
 import styles from "./SchoolCard.module.css";
 
 type SchoolCardProp = {
@@ -26,9 +27,7 @@ export default function SchoolCard({ school, mean }: SchoolCardProp) {
           <li key={p.program_id}>
             <div className={styles.programName}>{p.name}</div>
             <div className={styles.meta}>
-              Media profilului{" "}
-              {p.mean.toLocaleString("ro-RO", { minimumFractionDigits: 2 })} ·{" "}
-              {p.teaching_language}
+              Media profilului {formatMean(p.mean)} · {p.teaching_language}
             </div>
           </li>
         ))}

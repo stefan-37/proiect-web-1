@@ -25,12 +25,13 @@
   border-top: 2px dashed var(--foreground-2);
 }
 
-/* the chart keeps a readable width on phones and scrolls sideways */
+/* fits the viewport by default; scrolls horizontally only if many years overflow */
 .scroll {
   overflow-x: auto;
 }
 .chart {
-  min-width: 620px;
+  width: 100%;
+  height: clamp(240px, 42vw, 340px);
 }
 
 .tip {

@@ -7,10 +7,10 @@
   gap: 28px;
 }
 
-/* results on the left, filters on the right; filters wrap below on narrow screens */
+/* filters on the left, results on the right; filters stack on top on narrow screens */
 .content {
   display: flex;
-  flex-direction: row-reverse;
+  flex-direction: row;
   flex-wrap: wrap;
   gap: 24px;
   align-items: flex-start;
@@ -150,5 +150,30 @@
 .count {
   margin: 0;
   font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: clamp(32px, 6vw, 48px) 24px;
+}
+
+.emptyIcon {
+  color: var(--muted-foreground);
+  margin-bottom: 4px;
+}
+
+.emptyTitle {
+  font-size: 20px;
+}
+
+.emptyText {
+  margin: 0;
+  max-width: 380px;
+  font-size: 15px;
   color: var(--muted-foreground);
 }
