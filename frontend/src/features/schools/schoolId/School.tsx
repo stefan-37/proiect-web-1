@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import Breadcrumbs from "../../../components/Breadcrumbs";
 import YearlyMeansChart from "./components/YearlyMeansChart";
 import ProgramsComparison from "./components/ProgramsComparison";
 import AdviceCards from "./components/AdviceCards";
@@ -50,6 +51,17 @@ export default function School() {
 
   return (
     <main className={styles.page}>
+      <Breadcrumbs
+        items={[
+          { label: "Acasă", to: "/" },
+          {
+            label: "Licee",
+            to: "/schools",
+            search: grade ? { mean: grade } : {},
+          },
+          { label: school?.name ?? "Se încarcă..." },
+        ]}
+      />
       <section className={`card ${styles.header}`}>
         {isLoading && <p className={styles.status}>Loading...</p>}
         {error && (

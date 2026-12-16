@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Search, SearchX, X } from "lucide-react";
+import Breadcrumbs from "../../../components/Breadcrumbs";
 import CitySelect from "../../../components/CitySelect";
 import MeanInput from "../../../components/MeanInput";
 import SpecializationChips from "../../../components/SpecializationChips";
@@ -57,6 +58,12 @@ export default function Schools() {
 
   return (
     <div className={styles.page}>
+      <Breadcrumbs
+        items={[
+          { label: "Acasă", to: "/" },
+          { label: "Licee" },
+        ]}
+      />
       {error && <p>Error: {error.message}</p>}
       <div className={styles.content}>
         <aside aria-labelledby="filtre-t" className={`card ${styles.filters}`}>
