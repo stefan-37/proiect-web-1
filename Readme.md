@@ -14,8 +14,10 @@ Go + Postgres backend, React + Vite frontend.
 ```sh
 cd backend
 make up     # or: docker compose up -d --build
-make seed   # or: go run ./cmd/seed
 ```
+
+The container fills an empty database with generated data on startup and skips this if data already exists.
+When running without Docker, use `make seed` (or `go run ./cmd/seed`).
 
 The API runs on http://localhost:8080.
 

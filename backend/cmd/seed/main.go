@@ -10,6 +10,7 @@ package main
 import (
 	"backend/internal/db"
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
@@ -140,6 +141,8 @@ var surnames = []string{
 	"Oprea", "Dobre", "Ene", "Neagu", "Rotaru", "Mocanu", "Diaconu", "Avram", "Suciu",
 }
 
+var errHasData = errors.New("database already has data; run with -reset to replace it")
+
 type stats struct{ specializations, schools, programs, students int }
 
 func main() {
@@ -165,6 +168,10 @@ func main() {
 
 	rng := rand.New(rand.NewPCG(*seed, *seed))
 	s, err := run(ctx, conn, rng, *reset)
+	if errors.Is(err, errHasData) {
+		log.Printf("skipping seed: %v", err)
+		return
+	}
 	if err != nil {
 		log.Fatalf("seed: %v", err)
 	}
@@ -191,7 +198,7 @@ func run(ctx context.Context, conn *pgx.Conn, rng *rand.Rand, reset bool) (stats
 			return s, err
 		}
 		if n > 0 {
-			return s, fmt.Errorf("database already has data; run with -reset to replace it")
+			return s, errHasData
 		}
 	}
 
