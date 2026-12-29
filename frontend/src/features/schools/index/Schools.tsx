@@ -49,21 +49,18 @@ export default function Schools() {
 
   const hasFilters = Boolean(
     filters.name ||
-      filters.city ||
-      filters.mean !== undefined ||
-      filters.specialization_id !== undefined,
+    filters.city ||
+    filters.mean !== undefined ||
+    filters.specialization_id !== undefined,
   );
 
   const meanInvalid = meanText.trim() !== "" && parseMean(meanText) === null;
 
   return (
-    <div className={styles.page}>
-      <Breadcrumbs
-        items={[
-          { label: "Acasă", to: "/" },
-          { label: "Licee" },
-        ]}
-      />
+    <main className={styles.page}>
+      <title>Licee și medii de admitere | Liceul Meu</title>
+      <Breadcrumbs items={[{ label: "Acasă", to: "/" }, { label: "Licee" }]} />
+      <h1>Licee și medii de admitere</h1>
       {error && <p>Error: {error.message}</p>}
       <div className={styles.content}>
         <aside aria-labelledby="filtre-t" className={`card ${styles.filters}`}>
@@ -172,6 +169,7 @@ export default function Schools() {
                   className="btn btn--outline"
                   disabled={isFetchingNextPage}
                   onClick={() => fetchNextPage()}
+                  data-umami-event="load-more-schools"
                 >
                   {isFetchingNextPage ? "Se încarcă..." : "Încarcă mai multe"}
                 </button>
@@ -180,6 +178,6 @@ export default function Schools() {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

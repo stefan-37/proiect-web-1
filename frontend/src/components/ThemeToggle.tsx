@@ -14,7 +14,7 @@ export default function ThemeToggle() {
 
   return (
     <div className={styles.pill}>
-      {THEMES.map(({ value, icon: Icon}) => (
+      {THEMES.map(({ value, icon: Icon }) => (
         <button
           key={value}
           className={value === theme ? styles.active : undefined}
@@ -22,6 +22,7 @@ export default function ThemeToggle() {
             setTheme(value);
             applyTheme(value);
           }}
+          aria-label={`Switch to ${value} theme`}
         >
           <Icon size={16} />
         </button>

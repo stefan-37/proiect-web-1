@@ -71,6 +71,7 @@ export default function School() {
         )}
         {school && (
           <div className={styles.headInfo}>
+            <title>{`${school.name}, ${school.city} | Liceul Meu`}</title>
             <div className={styles.tags}>
               <span className={styles.tag}>{school.city}</span>
             </div>

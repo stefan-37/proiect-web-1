@@ -6,7 +6,7 @@ import { GraduationCap } from "lucide-react";
     export default function Nav() {
       return (
         <header className={styles.nav}>
-          <Link to="/" className={styles.home}>
+          <Link to="/" className={styles.home} aria-label="Pagina principală">
             <GraduationCap />
           </Link>
           <ThemeToggle />
