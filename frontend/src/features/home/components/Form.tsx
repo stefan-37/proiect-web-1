@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { z } from "zod";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { ArrowRight } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import CitySelect from "../../../components/CitySelect";
@@ -6,30 +7,58 @@ import MeanInput from "../../../components/MeanInput";
 import SpecializationChips from "../../../components/SpecializationChips";
 import { parseMean } from "../../../utils/mean";
 import styles from "./Form.module.css";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const formSchema = z
+  .object({
+    grade: z.string(),
+    unknownGrade: z.boolean(),
+    city: z.string(),
+    specializationId: z.number().nullable(),
+  })
+  .transform((v, ctx) => {
+    if (v.unknownGrade || v.grade.trim() === "") return { ...v, grade: null };
+
+    const grade = parseMean(v.grade);
+    if (grade === null) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["grade"],
+        message: "Scrie o medie între 1 și 10.",
+      });
+      return z.NEVER;
+    }
+    return { ...v, grade };
+  });
+
+type FormInput = z.input<typeof formSchema>;
+type FormOutput = z.output<typeof formSchema>;
 
 export default function Form() {
-  const [grade, setGrade] = useState("");
-  const [unknownGrade, setUnknownGrade] = useState(false);
-  const [gradeInvalid, setGradeInvalid] = useState(false);
-  const [city, setCity] = useState("");
-  const [specializationId, setSpecializationId] = useState<number | null>(
-    null,
-  );
+  const {
+    control,
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormInput, unknown, FormOutput>({
+    defaultValues: {
+      grade: "",
+      unknownGrade: false,
+      city: "",
+      specializationId: null,
+    },
+    resolver: zodResolver(formSchema),
+  });
 
+  const unknownGrade = useWatch({ control, name: "unknownGrade" });
   const navigate = useNavigate();
-  function handleSubmit(e: React.SubmitEvent) {
-    e.preventDefault();
-    const parsedMean = unknownGrade ? null : parseMean(grade);
-    if (!unknownGrade && grade.trim() && parsedMean === null) {
-      setGradeInvalid(true);
-      return;
-    }
+  function onSubmit(values: FormOutput) {
     navigate({
       to: "/schools",
       search: {
-        city: city || undefined,
-        specialization_id: specializationId ?? undefined,
-        mean: parsedMean ?? undefined,
+        city: values.city || undefined,
+        specialization_id: values.specializationId ?? undefined,
+        mean: values.grade ?? undefined,
       },
     });
   }
@@ -38,34 +67,43 @@ export default function Form() {
     <form
       aria-label="Caută licee"
       className={`card ${styles.form}`}
-      onSubmit={handleSubmit}
+      onSubmit={handleSubmit(onSubmit)}
     >
       <div className={styles.row}>
         <div className={styles.field}>
-          <MeanInput
-            id="media"
-            value={grade}
-            disabled={unknownGrade}
-            invalid={gradeInvalid}
-            onChange={(value) => {
-              setGrade(value);
-              setGradeInvalid(false);
-            }}
+          <Controller
+            name="grade"
+            control={control}
+            render={({ field }) => (
+              <MeanInput
+                id="media"
+                value={field.value}
+                invalid={!!errors.grade}
+                onChange={field.onChange}
+                disabled={unknownGrade}
+              />
+            )}
           />
         </div>
 
         <div className={styles.field}>
-          <CitySelect id="oras" value={city} onChange={setCity} />
+          <Controller
+            name="city"
+            control={control}
+            render={({ field }) => (
+              <CitySelect
+                id="oras"
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
         </div>
 
         <label className={styles.checkbox}>
           <input
             type="checkbox"
-            checked={unknownGrade}
-            onChange={(e) => {
-              setUnknownGrade(e.target.checked);
-              setGradeInvalid(false);
-            }}
+            {...register("unknownGrade", { deps: ["grade"] })}
           />
           Încă nu știu media
         </label>
@@ -80,10 +118,16 @@ export default function Form() {
       <fieldset className={styles.fieldset}>
         <legend className={styles.label}>Ce îți place?</legend>
         <div className={styles.chips}>
-          <SpecializationChips
-            value={specializationId}
-            onChange={setSpecializationId}
-            showDescription
+          <Controller
+            name="specializationId"
+            control={control}
+            render={({ field }) => (
+              <SpecializationChips
+                value={field.value}
+                onChange={field.onChange}
+                showDescription
+              />
+            )}
           />
         </div>
       </fieldset>
